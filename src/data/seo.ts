@@ -27,7 +27,7 @@ const location = tr(profile.location, seoLang);
 
 export const siteName = `${profile.name} | ${role}`;
 export const siteDescription =
-  `${profile.name} is a Computer Science student at BINUS University and ${role.toLowerCase()} focused on ${focus}. Explore web development, UI/UX, and Unity-based interactive projects from ${location}.`;
+  "BINUS Computer Science student focused on software development, frontend engineering, and game development, with web and Unity-based interactive projects.";
 
 export const keywords = [
   profile.name,
@@ -73,11 +73,11 @@ const sharedOpenGraph = {
 
 /** Judul SEO tiap halaman — dibuat deskriptif, bukan hanya label navigasi. */
 const pageTitles: Record<Exclude<PageKey, "home">, string> = {
-  about: `About ${profile.shortName} | Software Developer`,
-  skills: `Technical Skills | ${profile.shortName}`,
-  projects: `Software & Interactive Projects | ${profile.shortName}`,
-  experience: `Education & Experience | ${profile.shortName}`,
-  contact: `Contact ${profile.shortName} | Software Developer`,
+  about: "About",
+  skills: "Technical Skills",
+  projects: "Software & Interactive Projects",
+  experience: "Education & Experience",
+  contact: "Contact",
 };
 
 /** Deskripsi tiap halaman di hasil Google & preview link. */
@@ -98,13 +98,14 @@ const pageDescriptions: Record<Exclude<PageKey, "home">, string> = {
 export function pageMetadata(key: Exclude<PageKey, "home">): Metadata {
   const path = pages.find((p) => p.key === key)!.href;
   const title = pageTitles[key];
+  const socialTitle = `${title} | ${profile.shortName}`;
   const description = pageDescriptions[key];
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...sharedOpenGraph, url: path, title, description },
-    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
+    openGraph: { ...sharedOpenGraph, url: path, title: socialTitle, description },
+    twitter: { card: "summary_large_image", title: socialTitle, description, images: [ogImage] },
   };
 }
 
