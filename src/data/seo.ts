@@ -22,7 +22,6 @@ const ogLocale = { en: "en_US", id: "id_ID" } as const;
  * Deskripsi tetap merujuk pada teknologi/proyek yang benar-benar tercantum di portfolio.
  */
 const role = "Software Developer";
-const focus = "frontend development and game development";
 const location = tr(profile.location, seoLang);
 
 export const siteName = `${profile.name} | ${role}`;
