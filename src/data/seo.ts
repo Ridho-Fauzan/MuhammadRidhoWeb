@@ -1,7 +1,7 @@
 /**
  * ============================================================
- *  SEO & METADATA — judul tab, deskripsi Google, preview link
- *  (WhatsApp, LinkedIn, X, Discord), sitemap, dan data terstruktur.
+ *  SEO & METADATA — judul tab, deskripsi Google, preview link,
+ *  sitemap, dan data terstruktur.
  *  Sebagian besar diambil otomatis dari data/profile.ts.
  * ============================================================
  */
@@ -9,7 +9,6 @@ import type { Metadata } from "next";
 import { pages, type PageKey } from "@/data/pages";
 import { experiences, profile, projects, skills, socials } from "@/data/profile";
 import { tr, type Lang } from "@/i18n/types";
-import { ui } from "@/i18n/ui";
 
 /** URL utama website (tanpa "/" di akhir). Ganti kalau pindah domain. */
 export const siteUrl = "https://www.bangepep.my.id";
@@ -18,16 +17,35 @@ export const siteUrl = "https://www.bangepep.my.id";
 export const seoLang: Lang = "en";
 const ogLocale = { en: "en_US", id: "id_ID" } as const;
 
-const role = tr(profile.role, seoLang);
+/**
+ * Positioning SEO: Software Developer dengan fokus frontend dan game development.
+ * Deskripsi tetap merujuk pada teknologi/proyek yang benar-benar tercantum di portfolio.
+ */
+const role = "Software Developer";
+const focus = "frontend development and game development";
 const location = tr(profile.location, seoLang);
 
 export const siteName = `${profile.name} | ${role}`;
-export const siteDescription = `${tr(profile.tagline, seoLang)} Portfolio of ${profile.name}, a ${role} based in ${location}.`;
+export const siteDescription =
+  `${profile.name} is a Computer Science student at BINUS University and ${role.toLowerCase()} focused on ${focus}. Explore web development, UI/UX, and Unity-based interactive projects from ${location}.`;
 
 export const keywords = [
   profile.name,
   profile.shortName,
   profile.handle,
+  role,
+  "Software Development",
+  "Frontend Developer",
+  "Frontend Development",
+  "Game Development",
+  "Web Development",
+  "Unity",
+  "Interactive Multimedia",
+  "UI/UX Design",
+  "React",
+  "Next.js",
+  "Vue 3",
+  "TypeScript",
   ...profile.roles.map((r) => tr(r, seoLang)),
   ...profile.heroBadges,
   "Portfolio",
@@ -53,34 +71,40 @@ const sharedOpenGraph = {
   images: [ogImage],
 } satisfies Metadata["openGraph"];
 
+/** Judul SEO tiap halaman — dibuat deskriptif, bukan hanya label navigasi. */
+const pageTitles: Record<Exclude<PageKey, "home">, string> = {
+  about: `About ${profile.shortName} | Software Developer`,
+  skills: `Technical Skills | ${profile.shortName}`,
+  projects: `Software & Interactive Projects | ${profile.shortName}`,
+  experience: `Education & Experience | ${profile.shortName}`,
+  contact: `Contact ${profile.shortName} | Software Developer`,
+};
+
 /** Deskripsi tiap halaman di hasil Google & preview link. */
 const pageDescriptions: Record<Exclude<PageKey, "home">, string> = {
-  about: `About ${profile.name}: a Computer Science student at BINUS University and ${role} from ${location}.`,
-  skills: `Frontend development and UI/UX design skills of ${profile.name}: ${skills
-    .flatMap((s) => s.items.map((i) => tr(i, seoLang)))
-    .slice(0, 8)
-    .join(", ")}, and more.`,
-  // mis. "FloraDex (Unity 6), Kawan Aksi (HTML), and SpoJeDy (Vue 3)" — teknologi = tag pertama tiap proyek
-  projects: `Projects built by ${profile.name}: ${listText(
+  about: `About ${profile.name}: a Computer Science student at BINUS University focused on software development, frontend engineering, and interactive projects.`,
+  skills: `Explore ${profile.name}'s skills in frontend development, React, Next.js, Vue, TypeScript, UI/UX design, and interactive development tools.`,
+  // Project tags are taken from the portfolio data, so descriptions stay aligned with published work.
+  projects: `Web and interactive development projects by ${profile.name}: ${listText(
     projects
       .filter((p) => !p.comingSoon)
       .map((p) => `${tr(p.title, seoLang).split(" — ")[0]}${p.tags[0] ? ` (${p.tags[0]})` : ""}`),
-  )}.`,
-  experience: `Education and experience of ${profile.name}, ${role}.`,
-  contact: `Get in touch with ${profile.name} for collaboration, internships, or freelance work.`,
+  )}. Includes frontend projects and a Unity-based augmented reality project.`,
+  experience: `Education and experience of ${profile.name}, a Computer Science student focused on software development, frontend development, and interactive multimedia.`,
+  contact: `Contact ${profile.name} for software development collaboration, frontend projects, internships, or freelance opportunities.`,
 };
 
 /** Metadata untuk halaman selain beranda. Dipakai di src/app/<halaman>/page.tsx. */
 export function pageMetadata(key: Exclude<PageKey, "home">): Metadata {
   const path = pages.find((p) => p.key === key)!.href;
-  const title = ui[seoLang].nav[key];
+  const title = pageTitles[key];
   const description = pageDescriptions[key];
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...sharedOpenGraph, url: path, title: `${title} | ${profile.name}`, description },
-    twitter: { card: "summary_large_image", title: `${title} | ${profile.name}`, description, images: [ogImage] },
+    openGraph: { ...sharedOpenGraph, url: path, title, description },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage] },
   };
 }
 
@@ -97,7 +121,7 @@ export const rootMetadata: Metadata = {
   category: "portfolio",
   alternates: { canonical: "/" },
   openGraph: { ...sharedOpenGraph, url: "/", title: siteName, description: siteDescription },
-  twitter: { card: "summary_large_image", title: siteName, description: siteDescription },
+  twitter: { card: "summary_large_image", title: siteName, description: siteDescription, images: [ogImage] },
   robots: {
     index: true,
     follow: true,
@@ -107,6 +131,13 @@ export const rootMetadata: Metadata = {
 };
 
 /** Data terstruktur (JSON-LD) supaya Google mengenali pemilik website. */
+const currentEducation = experiences
+  .filter((e) => tr(e.period, seoLang).toLowerCase().includes("now"))
+  .map((e) => ({ "@type": "EducationalOrganization", name: tr(e.company, seoLang) }));
+const previousEducation = experiences
+  .filter((e) => !tr(e.period, seoLang).toLowerCase().includes("now"))
+  .map((e) => ({ "@type": "EducationalOrganization", name: tr(e.company, seoLang) }));
+
 export const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -118,11 +149,21 @@ export const jsonLd = {
       url: siteUrl,
       image: `${siteUrl}${profile.avatarUrl}`,
       jobTitle: role,
-      description: tr(profile.tagline, seoLang),
+      description: siteDescription,
       email: `mailto:${profile.email}`,
       address: { "@type": "PostalAddress", addressLocality: "Jakarta", addressCountry: "ID" },
-      alumniOf: experiences.map((e) => ({ "@type": "EducationalOrganization", name: tr(e.company, seoLang) })),
-      knowsAbout: [...new Set(skills.flatMap((s) => s.items.map((i) => tr(i, seoLang))))],
+      ...(currentEducation.length ? { affiliation: currentEducation } : {}),
+      ...(previousEducation.length ? { alumniOf: previousEducation } : {}),
+      knowsAbout: [
+        "Software Development",
+        "Frontend Development",
+        "Game Development",
+        "Interactive Multimedia",
+        ...new Set([
+          ...skills.flatMap((s) => s.items.map((i) => tr(i, seoLang))),
+          ...projects.flatMap((p) => p.tags),
+        ]),
+      ],
       sameAs: socials.filter((s) => ["github", "linkedin", "instagram"].includes(s.key)).map((s) => s.url),
     },
     {
